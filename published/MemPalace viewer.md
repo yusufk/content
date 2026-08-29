@@ -1,33 +1,43 @@
 <!--
-title: MemPalace Viewer - Visualising AI Memory in 3D
-date: 2026-05-24
+title: "MemPalace Viewer: Walking Through an AI's Memory in 3D"
+date: 2026-08-29
+tags: [ai, threejs, react, visualisation, opensource]
 -->
 
-# MemPalace Viewer - Visualising AI Memory in 3D
+> *This post was written with AI assistance. The ideas and the work are mine; the words were shaped collaboratively with an AI writing partner.*
 
-I've iterated over different forms of memory and RAG over the past few years and settled into using/sharing my Obsidian notes with my AI assistant, JARVIS, which now has nearly 2,000 memories. The last major change I made involved switching to MemPalace, an open source project which stores memories in a ChromaDB-backed "memory palace." 
+# MemPalace Viewer: Walking Through an AI's Memory in 3D
 
-After the migration I was curious to *see* how the memories were organised so I built a 3D viewer to find out.
+![MemPalace Viewer](https://raw.githubusercontent.com/yusufk/mempalace-viewer/main/screenshot.png)
 
-## The concept
+I've cycled through a lot of approaches to giving my AI assistant a memory. Plain RAG, vector stores, sharing my Obsidian vault, and eventually [MemPalace](https://github.com/milla-jovovich/mempalace), an open-source system that stores memories in a "memory palace." My assistant, JARVIS (and its always-on counterpart, FRIDAY), now has close to 2,000 memories in there.
 
-The memory palace technique is ancient - assign memories to locations in an imagined building, then mentally walk through it to recall them. MemPalace (the MCP server) uses this metaphor: wings for projects, rooms for categories, drawers for individual memories.
+After living with it for a while, I got curious. What does all that memory actually *look* like? So I built a 3D viewer to find out.
 
-The viewer makes the metaphor literal. It renders the palace as a 3D wireframe mansion you can navigate - click on drawers to read memories, search semantically, toggle visibility of wings and rooms.
+## The metaphor, made literal
+
+The memory palace technique is ancient. You assign each memory to a location in an imagined building, then mentally walk through it to recall them. MemPalace takes the metaphor seriously: **wings** for projects, **rooms** for categories, **drawers** for individual memories.
+
+The viewer makes it literal. It renders the palace as a 3D wireframe mansion you can fly around. Click a drawer to read the memory inside, search semantically and watch matches light up, toggle whole wings on and off. Every three wings get their own floor, connected by curved staircases. It's the same `~/.mempalace/palace` database my agents read and write every day, and the viewer is strictly read-only, just a window onto it.
 
 ## What you see
 
-A blueprint-aesthetic 3D scene: dark background, cyan wireframes, fog, grid floor. Wings are rendered as building sections, rooms as spaces within them, and memories as small cubes you can click. Every 3 wings get their own floor, connected by curved staircases.
+A blueprint aesthetic: dark background, cyan wireframes, fog, a grid floor. Wings are building sections, rooms are spaces within them, memories are small cubes. Type a search query and matching drawers glow while the results list in a side panel, so you can *see* how semantically related memories cluster across different parts of the house.
 
-Search results highlight in 3D - type a query and matching drawers glow, with results listed in a sidebar panel.
+There's something quietly revealing about it. Patterns show up that you'd never notice scrolling a database: which projects have sprawled into dozens of rooms, where memories about completely different things turn out to sit close together.
 
-## Tech stack
+## How it's built
 
-- **Frontend**: React + Three.js via @react-three/fiber
-- **API**: Python HTTP server reading directly from ChromaDB
-- **Data**: The same `~/.mempalace/palace/` database my AI agents use daily
+```
+React + Three.js  -->  Python API  -->  MemPalace (ChromaDB)
+   frontend             read-only         ~/.mempalace/palace
+```
 
-The viewer is read-only - it doesn't modify the palace, just visualises it. The API exposes structure, drawer contents, and semantic search endpoints.
+- **Frontend**: React + Three.js via [@react-three/fiber](https://github.com/pmndrs/react-three-fiber) and [drei](https://github.com/pmndrs/drei)
+- **API**: a small Python HTTP server that reads structure, drawer contents, and semantic-search results straight from the palace
+- **Data**: whatever `mempalace mine` has filed away
+
+The API surface is deliberately tiny (stats, structure, drawers, search) because the palace itself does the heavy lifting.
 
 ## Running it
 
@@ -35,15 +45,15 @@ The viewer is read-only - it doesn't modify the palace, just visualises it. The 
 git clone https://github.com/yusufk/mempalace-viewer
 cd mempalace-viewer
 npm install
-python api/server.py &
+python api/server.py &   # reads ~/.mempalace/palace by default
 npm run dev
 ```
 
-Requires a mined MemPalace at `~/.mempalace/palace/`.
+Then open `http://localhost:5173`. You'll need a mined MemPalace to look at. Point it elsewhere with `PALACE_PATH=/path/to/palace`.
 
 ## Links
 
-- [MemPalace Viewer - GitHub](https://github.com/yusufk/mempalace-viewer)
-- [MemPalace MCP Server](https://github.com/milla-jovovich/mempalace) - the original project
+- [MemPalace Viewer on GitHub](https://github.com/yusufk/mempalace-viewer)
+- [MemPalace](https://github.com/milla-jovovich/mempalace), the memory system it visualises
 
 #ai #threejs #react #visualisation #opensource
